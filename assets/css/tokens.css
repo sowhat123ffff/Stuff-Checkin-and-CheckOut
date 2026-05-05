@@ -1,0 +1,49 @@
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    --brand:       oklch(70% 0.18 265);
+    --brand-2:     oklch(72% 0.20 295);
+    --brand-soft:  color-mix(in oklch, var(--brand) 18%, transparent);
+
+    --success:     oklch(72% 0.16 150);
+    --warning:     oklch(78% 0.16 75);
+    --danger:      oklch(65% 0.20 25);
+
+    --bg:          light-dark(oklch(98% 0.01 265), oklch(18% 0.02 265));
+    --surface:     light-dark(oklch(100% 0 0 / .72),  oklch(25% 0.02 265 / .55));
+    --surface-2:   light-dark(oklch(100% 0 0 / .92),  oklch(30% 0.02 265 / .80));
+    --text:        light-dark(oklch(20% 0.02 265),   oklch(96% 0.01 265));
+    --muted:       light-dark(oklch(45% 0.02 265),   oklch(72% 0.02 265));
+    --border:      light-dark(oklch(90% 0.01 265),   oklch(35% 0.02 265));
+    --border-strong: light-dark(oklch(80% 0.01 265), oklch(45% 0.02 265));
+
+    --radius-sm: .5rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.5rem;
+    --radius-xl: 2rem;
+
+    --shadow-sm: 0 1px 2px oklch(20% 0.02 265 / .08);
+    --shadow-md: 0 8px 24px oklch(20% 0.02 265 / .12);
+    --shadow-lg: 0 16px 48px oklch(20% 0.02 265 / .18);
+
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    --fs-h1: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+    --fs-h2: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+    --fs-h3: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    --fs-body: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+    --fs-small: clamp(0.8rem, 0.78rem + 0.1vw, 0.88rem);
+
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-spring: cubic-bezier(.5, 1.5, .3, 1);
+
+    accent-color: var(--brand);
+  }
+}

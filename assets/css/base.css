@@ -1,0 +1,61 @@
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body, h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol { padding: 0; list-style: none; }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    max-width: 100%;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button { cursor: pointer; }
+
+  a {
+    color: var(--brand);
+    text-decoration: none;
+    transition: color .2s var(--ease-out);
+    &:hover { color: color-mix(in oklch, var(--brand) 70%, var(--text)); }
+  }
+}
+
+@layer base {
+  body {
+    background:
+      radial-gradient(circle at 8% 0%, var(--brand-soft), transparent 55%),
+      radial-gradient(circle at 92% 100%, color-mix(in oklch, var(--brand-2) 15%, transparent), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -.02em; }
+  h2 { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: var(--fs-h3); font-weight: 600; }
+
+  small, .small { font-size: var(--fs-small); color: var(--muted); }
+
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 30%, transparent);
+    color: var(--text);
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
