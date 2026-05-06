@@ -199,6 +199,40 @@ function setSetting(PDO $pdo, string $key, string $value): void
 }
 
 /**
+ * 本周（周一 ~ 周日）的工时合计、薪水合计。
+ */
+function getWeekSummary(PDO $pdo, int $employeeId): array
+{
+    $monday = date('Y-m-d', strtotime('monday this week'));
+    $sunday = date('Y-m-d', strtotime('sunday this week'));
+    $endExclusive = date('Y-m-d', strtotime($sunday . ' +1 day'));
+
+    $stmt = $pdo->prepare(<<<SQL
+        SELECT COALESCE(SUM(work_minutes), 0) AS m,
+               COUNT(DISTINCT CASE WHEN work_minutes > 0 THEN work_date END) AS d
+        FROM attendance
+        WHERE employee_id = ?
+          AND deleted_at IS NULL
+          AND work_date >= ?
+          AND work_date < ?
+    SQL);
+    $stmt->execute([$employeeId, $monday, $endExclusive]);
+    $row = $stmt->fetch();
+
+    $emp  = getEmployeeById($pdo, $employeeId);
+    $rate = (float) ($emp['hourly_rate'] ?? 0);
+    $totalMin = (int) ($row['m'] ?? 0);
+
+    return [
+        'total_minutes' => $totalMin,
+        'days_worked'   => (int) ($row['d'] ?? 0),
+        'salary'        => ($totalMin / 60) * $rate,
+        'monday'        => $monday,
+        'sunday'        => $sunday,
+    ];
+}
+
+/**
  * 月度汇总：返回 [total_minutes, days_worked, salary, records]
  */
 function getMonthSummary(PDO $pdo, int $employeeId, string $yearMonth): array
@@ -240,15 +274,24 @@ function getMonthSummary(PDO $pdo, int $employeeId, string $yearMonth): array
 }
 
 /**
- * 写入审计日志。
+ * 写入审计日志。actor 为操作者标识（admin / employee 名），缺省时从 session 推断。
  */
-function writeAuditLog(PDO $pdo, ?int $attendanceId, string $action, ?string $oldValue, ?string $newValue, ?string $reason): void
+function writeAuditLog(PDO $pdo, ?int $attendanceId, string $action, ?string $oldValue, ?string $newValue, ?string $reason, ?string $actor = null): void
 {
+    if ($actor === null) {
+        if (!empty($_SESSION['is_admin'])) {
+            $actor = (string) ($_SESSION['admin_name'] ?? '老板');
+        } elseif (!empty($_SESSION['employee_name'])) {
+            $actor = (string) $_SESSION['employee_name'];
+        } else {
+            $actor = '系统';
+        }
+    }
     $stmt = $pdo->prepare(<<<SQL
-        INSERT INTO audit_log (attendance_id, action, old_value, new_value, reason)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO audit_log (attendance_id, action, old_value, new_value, reason, actor)
+        VALUES (?, ?, ?, ?, ?, ?)
     SQL);
-    $stmt->execute([$attendanceId, $action, $oldValue, $newValue, $reason]);
+    $stmt->execute([$attendanceId, $action, $oldValue, $newValue, $reason, $actor]);
 }
 
 /**

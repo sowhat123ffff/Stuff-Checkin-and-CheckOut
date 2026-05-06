@@ -84,12 +84,12 @@ $activeNav = 'dashboard';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row-between mb-4">
+<div class="row-between mb-4" data-auto-refresh="30">
   <div>
     <h1>总览</h1>
-    <p class="text-muted"><?= h(date('Y-m-d (l) H:i')) ?></p>
+    <p class="text-muted"><?= h(date('Y-m-d (l) H:i:s')) ?> · 下次自动刷新 <span data-refresh-countdown class="num">30s</span></p>
   </div>
-  <a class="btn btn-ghost btn-sm" href="<?= h($base) ?>/admin/dashboard.php">刷新</a>
+  <a class="btn btn-ghost btn-sm" href="<?= h($base) ?>/admin/dashboard.php">立即刷新</a>
 </div>
 
 <?php if (!empty($abnormals)): ?>

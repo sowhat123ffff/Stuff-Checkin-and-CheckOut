@@ -8,7 +8,7 @@ $pdo   = db();
 $empId = currentEmployeeId();
 $emp   = getEmployeeById($pdo, $empId);
 
-if (!$emp || (int) $emp['is_active'] !== 1) {
+if (!$emp) {
     $_SESSION = [];
     session_destroy();
     header('Location: ' . loginUrl());
@@ -187,30 +187,78 @@ require __DIR__ . '/../includes/header.php';
   if (!ctx) return;
   const labels = <?= json_encode($chartLabels, JSON_UNESCAPED_UNICODE) ?>;
   const data = <?= json_encode($chartData) ?>;
-  const cssGet = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || v;
-  new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: '工时（小时）',
-        data,
-        backgroundColor: 'oklch(70% 0.18 265 / .7)',
-        borderColor: 'oklch(70% 0.18 265)',
-        borderWidth: 1,
-        borderRadius: 6,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        y: { beginAtZero: true, grid: { color: 'oklch(70% 0.02 265 / .15)' } },
-        x: { grid: { display: false } }
+
+  function readVars() {
+    const get = (n) => (window.appGetCssVar ? window.appGetCssVar(n) : getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+    return {
+      brand:    get('--brand')      || 'oklch(70% 0.18 265)',
+      brand2:   get('--brand-2')    || 'oklch(72% 0.20 295)',
+      grid:     get('--grid-line')  || 'oklch(70% 0.02 265 / .18)',
+      text:     get('--text')       || '#222',
+      muted:    get('--muted')      || '#888',
+    };
+  }
+
+  function makeChart() {
+    const v = readVars();
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: '工时（小时）',
+          data,
+          backgroundColor: `color-mix(in oklch, ${v.brand} 70%, transparent)`,
+          borderColor: v.brand,
+          borderWidth: 1,
+          borderRadius: 6,
+        }]
       },
-      plugins: { legend: { display: false } }
-    }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: v.grid },
+            ticks: { color: v.muted }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: v.muted }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: v.text,
+            titleColor: v.brand,
+            bodyColor: '#fff',
+          }
+        }
+      }
+    });
+  }
+
+  let chart = makeChart();
+
+  const observer = new MutationObserver(() => {
+    chart.destroy();
+    chart = makeChart();
   });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (!document.documentElement.hasAttribute('data-theme')) {
+        chart.destroy();
+        chart = makeChart();
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
 })();
 </script>
 

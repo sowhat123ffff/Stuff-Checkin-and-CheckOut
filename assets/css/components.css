@@ -20,7 +20,7 @@
     z-index: 50;
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    background: light-dark(oklch(100% 0 0 / .65), oklch(20% 0.02 265 / .65));
+    background: var(--topbar-bg);
     border-bottom: 1px solid var(--border);
   }
   .topbar-inner {
@@ -31,6 +31,7 @@
     justify-content: space-between;
     gap: var(--space-3);
     padding-block: var(--space-3);
+    flex-wrap: wrap;
   }
   .topbar .brand {
     font-weight: 700;
@@ -39,11 +40,22 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .topbar nav {
     display: flex;
     gap: var(--space-1);
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  @media (max-width: 600px) {
+    .topbar-inner { gap: var(--space-2); padding-block: var(--space-2); }
+    .topbar .brand { font-size: 1rem; }
+    .topbar nav a { padding: .35rem .55rem; font-size: 0.85rem; }
+    .theme-toggle button { width: 26px; height: 26px; }
+    .theme-toggle button svg { width: 14px; height: 14px; }
   }
   .topbar nav a {
     color: var(--muted);
@@ -53,6 +65,55 @@
     transition: background .2s var(--ease-out), color .2s var(--ease-out);
     &:hover { background: color-mix(in oklch, var(--brand) 10%, transparent); color: var(--text); }
     &.active { background: var(--brand-soft); color: var(--text); }
+  }
+
+  /* ---- Theme Toggle ---- */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .theme-toggle button {
+    appearance: none;
+    background: transparent;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s var(--ease-out), color .2s var(--ease-out);
+    cursor: pointer;
+    padding: 0;
+  }
+  .theme-toggle button svg {
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+  }
+  .theme-toggle button:hover { color: var(--text); }
+  .theme-toggle button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    color: white;
+    box-shadow: 0 4px 10px color-mix(in oklch, var(--brand) 35%, transparent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* 登录页右上角浮动主题切换 */
+  .theme-toggle-floating {
+    position: fixed;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 60;
   }
 
   /* ---- Cards ---- */
@@ -463,7 +524,77 @@
 
   .hidden { display: none !important; }
 
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 0;
+    background: var(--brand);
+    color: white;
+    padding: var(--space-2) var(--space-4);
+    border-radius: 0 0 var(--radius-md) 0;
+    z-index: 1000;
+    text-decoration: none;
+    font-weight: 600;
+    transition: top .15s var(--ease-out);
+  }
+  .skip-link:focus { top: 0; outline: 2px solid white; outline-offset: 2px; }
+
   @media (max-width: 540px) {
     .sm-hide { display: none !important; }
+  }
+
+  /* ---- Print: 打印月报 / 数据 ---- */
+  @media print {
+    body {
+      background: white !important;
+      color: black !important;
+    }
+    .topbar, .theme-toggle, .theme-toggle-floating,
+    .btn, .btn-block, .btn-primary, .btn-ghost, .btn-warning, .btn-danger, .btn-success,
+    nav, [data-auto-refresh] [data-refresh-countdown],
+    .toast {
+      display: none !important;
+    }
+    .container {
+      width: 100% !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .card {
+      background: white !important;
+      border: 1px solid #ddd !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      padding: 1rem !important;
+    }
+    .card-value, h1, h2, h3 { color: black !important; }
+    .text-muted { color: #555 !important; }
+    .data-table th { background: #f3f3f3 !important; color: black !important; }
+    .data-table th, .data-table td {
+      border-color: #ccc !important;
+    }
+    .badge {
+      background: white !important;
+      color: black !important;
+      border: 1px solid #999 !important;
+    }
+    a { color: black !important; text-decoration: none !important; }
+    .timer { color: black !important; -webkit-text-fill-color: black !important; }
   }
 }

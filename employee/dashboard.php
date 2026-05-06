@@ -8,11 +8,21 @@ $pdo = db();
 $empId = currentEmployeeId();
 $emp   = getEmployeeById($pdo, $empId);
 
-if (!$emp || (int) $emp['is_active'] !== 1) {
+if (!$emp) {
     $_SESSION = [];
     session_destroy();
     header('Location: ' . loginUrl());
     exit;
+}
+
+if ((int) $emp['is_active'] !== 1) {
+    $activeForCheck = getActiveAttendance($pdo, $empId);
+    if ($activeForCheck === null) {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: ' . loginUrl());
+        exit;
+    }
 }
 
 scanAbnormals($pdo);
@@ -44,6 +54,16 @@ $summary = getMonthSummary($pdo, $empId, $ym);
 $thisMonthMin    = $summary['total_minutes'];
 $thisMonthSalary = $summary['salary'];
 
+$weekSummary = getWeekSummary($pdo, $empId);
+if ($active && $active['status'] === 'working') {
+    $live = max(0, time() - strtotime($active['check_in']) - sumBreakMinutes($pdo, (int) $active['id']) * 60);
+    $todayDate = $active['work_date'];
+    if ($todayDate >= $weekSummary['monday'] && $todayDate <= $weekSummary['sunday']) {
+        $weekSummary['total_minutes'] += (int) floor($live / 60);
+        $weekSummary['salary']        = ($weekSummary['total_minutes'] / 60) * (float) ($emp['hourly_rate'] ?? 0);
+    }
+}
+
 $startTs = $active ? strtotime($active['check_in']) : 0;
 $breakSec = $active ? sumBreakMinutes($pdo, (int) $active['id']) * 60 : 0;
 $breakStartTs = $openBreak ? strtotime($openBreak['break_start']) : 0;
@@ -69,6 +89,15 @@ require __DIR__ . '/../includes/header.php';
     <span class="badge badge-done">未打卡</span>
   <?php endif; ?>
 </div>
+
+<?php if ((int) $emp['is_active'] !== 1): ?>
+  <div class="alert alert-warning mb-4">
+    <div>
+      <strong>你的账号已被停用</strong><br>
+      <small>当前可以完成正在进行的打卡（Check Out / 结束休息），下班后将无法再次登录。请联系老板。</small>
+    </div>
+  </div>
+<?php endif; ?>
 
 <div class="stack">
 
@@ -133,6 +162,11 @@ require __DIR__ . '/../includes/header.php';
     <div class="card">
       <div class="card-title">今日工时</div>
       <div class="card-value"><?= h(fmtMinutes($todayWorkMin)) ?></div>
+    </div>
+    <div class="card">
+      <div class="card-title">本周工时</div>
+      <div class="card-value"><?= h(fmtMinutes($weekSummary['total_minutes'])) ?></div>
+      <small class="text-muted"><?= h(date('m/d', strtotime($weekSummary['monday']))) ?> ~ <?= h(date('m/d', strtotime($weekSummary['sunday']))) ?> · <?= (int) $weekSummary['days_worked'] ?> 天</small>
     </div>
     <div class="card">
       <div class="card-title">本月工时</div>

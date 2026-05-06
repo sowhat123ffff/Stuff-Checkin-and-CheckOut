@@ -84,6 +84,14 @@ function initSchema(PDO $pdo): void
 
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_emp_date ON attendance(employee_id, work_date);');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_status ON attendance(status);');
+    /* 同一个员工在任意时刻只能有 1 条进行中的考勤记录（部分唯一索引）。
+     * 这是数据库层面的保护，防止用户在两个标签页同时点 Check In 造成的竞态。
+     */
+    $pdo->exec(<<<SQL
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_active_attendance
+        ON attendance(employee_id)
+        WHERE deleted_at IS NULL AND status IN ('working','on_break');
+    SQL);
 
     $pdo->exec(<<<SQL
         CREATE TABLE IF NOT EXISTS breaks (
@@ -105,9 +113,24 @@ function initSchema(PDO $pdo): void
           old_value TEXT,
           new_value TEXT,
           reason TEXT,
+          actor TEXT,
           changed_at TEXT DEFAULT (datetime('now','localtime'))
         );
     SQL);
+
+    runMigrations($pdo);
+}
+
+/**
+ * 老库平滑升级：补充新字段。
+ */
+function runMigrations(PDO $pdo): void
+{
+    $cols = $pdo->query("PRAGMA table_info(audit_log)")->fetchAll();
+    $names = array_map(static fn ($r) => (string) $r['name'], $cols);
+    if (!in_array('actor', $names, true)) {
+        $pdo->exec('ALTER TABLE audit_log ADD COLUMN actor TEXT');
+    }
 }
 
 function seedDefaults(PDO $pdo): void

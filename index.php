@@ -33,6 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $employees = getActiveEmployees($pdo);
 
+$flashGlobal = $_SESSION['flash_global'] ?? null;
+unset($_SESSION['flash_global']);
+
 $pageTitle = '登录 · 打卡系统';
 $pageRole  = 'guest';
 ?><!DOCTYPE html>
@@ -43,16 +46,36 @@ $pageRole  = 'guest';
 <meta name="theme-color" content="#7B5CFF">
 <title><?= h($pageTitle) ?></title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('daka.theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css">
+<script defer src="<?= h($base) ?>/assets/js/app.js"></script>
 </head>
 <body>
+<div class="theme-toggle-floating">
+  <?php require __DIR__ . '/includes/_theme_toggle.php'; ?>
+</div>
 <div class="login-wrap">
   <div class="card login-card">
     <div class="login-title">⏱️ 员工打卡</div>
     <p class="text-muted mb-4">选择你的名字开始打卡</p>
 
+    <?php if (!empty($flashGlobal)): ?>
+      <div class="alert alert-info mb-4" role="status">
+        <div><small><?= h($flashGlobal) ?></small></div>
+      </div>
+    <?php endif; ?>
+
     <?php if ($error): ?>
-      <div class="form-error mb-4"><?= h($error) ?></div>
+      <div class="form-error mb-4" role="alert"><?= h($error) ?></div>
     <?php endif; ?>
 
     <?php if (empty($employees)): ?>
@@ -63,11 +86,11 @@ $pageRole  = 'guest';
         </div>
       </div>
     <?php else: ?>
-      <form method="post" data-guard class="stack">
+      <form method="post" data-guard data-login-guard class="stack" autocomplete="off">
         <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
         <div class="form-group">
           <label for="employee_id" class="form-label">员工</label>
-          <select id="employee_id" name="employee_id" class="form-select" required>
+          <select id="employee_id" name="employee_id" class="form-select" required autofocus>
             <option value="">— 请选择 —</option>
             <?php foreach ($employees as $emp): ?>
               <option value="<?= (int) $emp['id'] ?>"><?= h($emp['name']) ?></option>
@@ -85,6 +108,5 @@ $pageRole  = 'guest';
     </div>
   </div>
 </div>
-<script defer src="<?= h($base) ?>/assets/js/app.js"></script>
 </body>
 </html>

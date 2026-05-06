@@ -17,6 +17,22 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+const SESSION_IDLE_LIMIT = 24 * 3600;
+$now = time();
+if (isset($_SESSION['last_activity']) && ($now - (int) $_SESSION['last_activity']) > SESSION_IDLE_LIMIT) {
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', $now - 42000,
+            $params['path'], $params['domain'],
+            $params['secure'], $params['httponly']);
+    }
+    session_destroy();
+    session_start();
+    $_SESSION['flash_global'] = '会话已超时，请重新登录。';
+}
+$_SESSION['last_activity'] = $now;
+
 function basePath(): string
 {
     static $cached = null;

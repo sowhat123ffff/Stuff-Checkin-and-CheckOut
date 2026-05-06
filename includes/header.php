@@ -29,15 +29,26 @@ $csrf   = csrfToken();
 <meta name="base-url" content="<?= h($base) ?>">
 <title><?= h($pageTitle) ?></title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏱️</text></svg>">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('daka.theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="<?= h($cssUrl) ?>">
 <script defer src="<?= h($jsUrl) ?>"></script>
 </head>
 <body>
+<a href="#main" class="skip-link">跳到主内容</a>
 <?php if ($pageRole !== 'guest'): ?>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">⏱️ 打卡系统</div>
-    <nav>
+    <a class="brand" href="<?= h($base) ?>/<?= $pageRole === 'admin' ? 'admin/dashboard.php' : 'employee/dashboard.php' ?>" aria-label="打卡系统首页">⏱️ 打卡系统</a>
+    <nav aria-label="主导航">
       <?php if ($pageRole === 'employee'): ?>
         <a href="<?= h($base) ?>/employee/dashboard.php" class="<?= $activeNav === 'dashboard' ? 'active' : '' ?>">打卡</a>
         <a href="<?= h($base) ?>/employee/my_report.php" class="<?= $activeNav === 'my_report' ? 'active' : '' ?>">月报</a>
@@ -50,8 +61,9 @@ $csrf   = csrfToken();
         <a href="<?= h($base) ?>/admin/settings.php" class="<?= $activeNav === 'settings' ? 'active' : '' ?>">设置</a>
         <a href="<?= h($base) ?>/logout.php">登出</a>
       <?php endif; ?>
+      <?php require __DIR__ . '/_theme_toggle.php'; ?>
     </nav>
   </div>
 </header>
 <?php endif; ?>
-<main class="container">
+<main class="container" id="main">

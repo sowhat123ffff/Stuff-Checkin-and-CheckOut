@@ -89,12 +89,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'work_date' => $newWorkDate,
             ], JSON_UNESCAPED_UNICODE);
 
-            $upd = $pdo->prepare(<<<SQL
-                UPDATE attendance
-                SET check_in = ?, check_out = ?, work_date = ?, status = ?, edited_by_admin = 1
-                WHERE id = ?
-            SQL);
-            $upd->execute([$newCheckIn, $newCheckOut, $newWorkDate, $newStatus, $id]);
+            try {
+                $upd = $pdo->prepare(<<<SQL
+                    UPDATE attendance
+                    SET check_in = ?, check_out = ?, work_date = ?, status = ?, edited_by_admin = 1
+                    WHERE id = ?
+                SQL);
+                $upd->execute([$newCheckIn, $newCheckOut, $newWorkDate, $newStatus, $id]);
+            } catch (PDOException $ex) {
+                if (str_contains((string) $ex->getMessage(), 'uq_active_attendance')) {
+                    throw new RuntimeException('该员工已有另一条进行中的记录，无法把当前记录变成进行中状态。请先把另一条记录补 Check Out。');
+                }
+                throw $ex;
+            }
 
             recalcAttendance($pdo, $id);
 
@@ -117,8 +124,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($rec['deleted_at'])) {
                 throw new RuntimeException('该记录不是删除状态。');
             }
-            $upd = $pdo->prepare('UPDATE attendance SET deleted_at = NULL WHERE id = ?');
-            $upd->execute([$id]);
+            try {
+                $upd = $pdo->prepare('UPDATE attendance SET deleted_at = NULL WHERE id = ?');
+                $upd->execute([$id]);
+            } catch (PDOException $ex) {
+                if (str_contains((string) $ex->getMessage(), 'uq_active_attendance')) {
+                    throw new RuntimeException('恢复失败：该员工已有另一条进行中的记录。请先处理那条再恢复本记录。');
+                }
+                throw $ex;
+            }
             writeAuditLog($pdo, $id, 'restore', $rec['deleted_at'], null, $reason ?: null);
             $msg = '记录已恢复。';
         }
@@ -302,7 +316,12 @@ require __DIR__ . '/../includes/header.php';
       ?>
         <div class="card" style="background: var(--surface-2);">
           <div class="row-between">
-            <strong><?= h($actionTxt) ?></strong>
+            <div>
+              <strong><?= h($actionTxt) ?></strong>
+              <?php if (!empty($log['actor'])): ?>
+                <span class="text-muted small">· 操作人 <?= h($log['actor']) ?></span>
+              <?php endif; ?>
+            </div>
             <small class="text-muted num"><?= h($log['changed_at']) ?></small>
           </div>
           <?php if (!empty($log['reason'])): ?>

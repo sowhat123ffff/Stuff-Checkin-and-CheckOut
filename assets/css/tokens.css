@@ -18,6 +18,9 @@
     --border:      light-dark(oklch(90% 0.01 265),   oklch(35% 0.02 265));
     --border-strong: light-dark(oklch(80% 0.01 265), oklch(45% 0.02 265));
 
+    --topbar-bg:   light-dark(oklch(100% 0 0 / .65), oklch(20% 0.02 265 / .65));
+    --grid-line:   light-dark(oklch(60% 0.02 265 / .18), oklch(70% 0.02 265 / .22));
+
     --radius-sm: .5rem;
     --radius-md: 1rem;
     --radius-lg: 1.5rem;
@@ -45,5 +48,27 @@
     --ease-spring: cubic-bezier(.5, 1.5, .3, 1);
 
     accent-color: var(--brand);
+  }
+
+  /* 强制亮色：覆盖系统偏好 */
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* 强制暗色：覆盖系统偏好 */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* 主题切换时的背景 / 文字平滑过渡（不动 transform / shadow，避免布局抖动） */
+  html {
+    transition:
+      background-color .25s var(--ease-out),
+      color .25s var(--ease-out);
+  }
+
+  /* 用户开启了"减弱动效"系统偏好，则关闭过渡 */
+  @media (prefers-reduced-motion: reduce) {
+    html, *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 }

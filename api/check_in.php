@@ -21,10 +21,17 @@ if (getActiveAttendance($pdo, $empId) !== null) {
 $now = nowStr();
 $workDate = date('Y-m-d');
 
-$stmt = $pdo->prepare(<<<SQL
-    INSERT INTO attendance (employee_id, work_date, check_in, status)
-    VALUES (?, ?, ?, 'working')
-SQL);
-$stmt->execute([$empId, $workDate, $now]);
+try {
+    $stmt = $pdo->prepare(<<<SQL
+        INSERT INTO attendance (employee_id, work_date, check_in, status)
+        VALUES (?, ?, ?, 'working')
+    SQL);
+    $stmt->execute([$empId, $workDate, $now]);
+} catch (PDOException $e) {
+    if (str_contains((string) $e->getMessage(), 'uq_active_attendance')) {
+        jsonErr('打卡冲突：你已在另一处打开了一条进行中的记录。请刷新页面后再试。', 409);
+    }
+    throw $e;
+}
 
 jsonOk(['message' => '上班打卡成功！开始工作 💪']);

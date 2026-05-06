@@ -53,11 +53,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $pdo->beginTransaction();
-        $stmt = $pdo->prepare(<<<SQL
-            INSERT INTO attendance (employee_id, work_date, check_in, check_out, work_minutes, status, edited_by_admin)
-            VALUES (?, ?, ?, ?, ?, ?, 1)
-        SQL);
-        $stmt->execute([$empId, $newWorkDate, $newCheckIn, $newCheckOut, $workMin, $status]);
+        try {
+            $stmt = $pdo->prepare(<<<SQL
+                INSERT INTO attendance (employee_id, work_date, check_in, check_out, work_minutes, status, edited_by_admin)
+                VALUES (?, ?, ?, ?, ?, ?, 1)
+            SQL);
+            $stmt->execute([$empId, $newWorkDate, $newCheckIn, $newCheckOut, $workMin, $status]);
+        } catch (PDOException $ex) {
+            if (str_contains((string) $ex->getMessage(), 'uq_active_attendance')) {
+                throw new RuntimeException('该员工已有进行中的记录，请先处理那条记录再补登。');
+            }
+            throw $ex;
+        }
         $newId = (int) $pdo->lastInsertId();
 
         $newJson = json_encode([
@@ -120,12 +127,14 @@ require __DIR__ . '/../includes/header.php';
       <div class="form-group grow" style="min-width:240px;">
         <label class="form-label">Check In *</label>
         <input class="form-input" name="check_in" type="datetime-local" required
-               value="<?= h((string) ($_POST['check_in'] ?? '')) ?>">
+               value="<?= h((string) ($_POST['check_in'] ?? date('Y-m-d') . 'T09:00')) ?>">
+        <small class="form-hint">默认填入今日 09:00，请按实际情况调整。</small>
       </div>
       <div class="form-group grow" style="min-width:240px;">
         <label class="form-label">Check Out（留空表示进行中）</label>
         <input class="form-input" name="check_out" type="datetime-local"
                value="<?= h((string) ($_POST['check_out'] ?? '')) ?>">
+        <small class="form-hint">填了就直接标记为"完成"，留空标记"进行中"。</small>
       </div>
     </div>
 
