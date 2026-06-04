@@ -7,12 +7,10 @@ $base = basePath();
 $error = '';
 
 if (isAdmin()) {
-    header('Location: ' . $base . '/admin/dashboard.php');
-    exit;
+    redirect($base . '/admin/dashboard.php');
 }
 if (isEmployee()) {
-    header('Location: ' . $base . '/employee/dashboard.php');
-    exit;
+    redirect($base . '/employee/dashboard.php');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -26,8 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['employee_id']   = (int) $emp['id'];
         $_SESSION['employee_name'] = (string) $emp['name'];
         $_SESSION['csrf']          = bin2hex(random_bytes(16));
-        header('Location: ' . $base . '/employee/dashboard.php');
-        exit;
+        redirect($base . '/employee/dashboard.php');
     }
 }
 

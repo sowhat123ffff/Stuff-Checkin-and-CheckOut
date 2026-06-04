@@ -15,8 +15,7 @@ $rec = $stmt->fetch();
 
 if (!$rec) {
     $_SESSION['flash'] = ['type' => 'error', 'msg' => '记录不存在。'];
-    header('Location: ' . $base . '/admin/records.php');
-    exit;
+    redirect($base . '/admin/records.php');
 }
 
 $flash = $_SESSION['flash'] ?? null;
@@ -142,13 +141,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->commit();
         $_SESSION['flash'] = ['type' => 'success', 'msg' => $msg];
-        header('Location: ' . $base . '/admin/edit_record.php?id=' . $id);
-        exit;
+        redirect($base . '/admin/edit_record.php?id=' . $id);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         $_SESSION['flash'] = ['type' => 'error', 'msg' => $e->getMessage()];
-        header('Location: ' . $base . '/admin/edit_record.php?id=' . $id);
-        exit;
+        redirect($base . '/admin/edit_record.php?id=' . $id);
     }
 }
 

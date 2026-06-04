@@ -11,8 +11,7 @@ $emp   = getEmployeeById($pdo, $empId);
 if (!$emp) {
     $_SESSION = [];
     session_destroy();
-    header('Location: ' . loginUrl());
-    exit;
+    redirect(loginUrl());
 }
 
 if ((int) $emp['is_active'] !== 1) {
@@ -20,8 +19,7 @@ if ((int) $emp['is_active'] !== 1) {
     if ($activeForCheck === null) {
         $_SESSION = [];
         session_destroy();
-        header('Location: ' . loginUrl());
-        exit;
+        redirect(loginUrl());
     }
 }
 

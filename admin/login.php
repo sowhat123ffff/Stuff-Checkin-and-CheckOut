@@ -7,8 +7,7 @@ $base = basePath();
 $error = '';
 
 if (isAdmin()) {
-    header('Location: ' . $base . '/admin/dashboard.php');
-    exit;
+    redirect($base . '/admin/dashboard.php');
 }
 
 $lockUntil = (int) ($_SESSION['admin_login_lock'] ?? 0);
@@ -50,8 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setSetting($pdo, 'admin_password', password_hash($password, PASSWORD_DEFAULT));
             }
 
-            header('Location: ' . $base . '/admin/dashboard.php');
-            exit;
+            redirect($base . '/admin/dashboard.php');
         }
     }
 }

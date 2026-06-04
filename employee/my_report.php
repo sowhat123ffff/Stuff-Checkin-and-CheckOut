@@ -11,8 +11,7 @@ $emp   = getEmployeeById($pdo, $empId);
 if (!$emp) {
     $_SESSION = [];
     session_destroy();
-    header('Location: ' . loginUrl());
-    exit;
+    redirect(loginUrl());
 }
 
 $ym = $_GET['ym'] ?? date('Y-m');

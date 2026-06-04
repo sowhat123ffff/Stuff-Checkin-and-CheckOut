@@ -33,8 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (Throwable $e) {
         $_SESSION['flash'] = ['type' => 'error', 'msg' => $e->getMessage()];
     }
-    header('Location: ' . $base . '/admin/settings.php');
-    exit;
+    redirect($base . '/admin/settings.php');
 }
 
 $pageTitle = '设置 · 打卡系统';

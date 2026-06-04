@@ -65,8 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['flash'] = ['type' => 'error', 'msg' => $e->getMessage()];
     }
 
-    header('Location: ' . $base . '/admin/employees.php');
-    exit;
+    redirect($base . '/admin/employees.php');
 }
 
 $employees = getAllEmployees($pdo);

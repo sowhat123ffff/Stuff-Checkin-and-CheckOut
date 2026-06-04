@@ -12,8 +12,7 @@ if ($method === 'GET') {
         str_contains($referer, '://' . $host . '/') || str_starts_with($referer, '/')
     );
     if (!$sameOrigin) {
-        header('Location: ' . $base . '/index.php');
-        exit;
+        redirect($base . '/index.php');
     }
 }
 
@@ -27,5 +26,4 @@ if (ini_get('session.use_cookies')) {
 }
 session_destroy();
 
-header('Location: ' . $base . '/index.php');
-exit;
+redirect($base . '/index.php');
