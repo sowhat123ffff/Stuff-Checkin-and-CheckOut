@@ -128,10 +128,16 @@ function initSchema(PDO $pdo): void
  */
 function runMigrations(PDO $pdo): void
 {
-    $cols = $pdo->query("PRAGMA table_info(audit_log)")->fetchAll();
-    $names = array_map(static fn ($r) => (string) $r['name'], $cols);
-    if (!in_array('actor', $names, true)) {
+    $auditCols = $pdo->query("PRAGMA table_info(audit_log)")->fetchAll();
+    $auditNames = array_map(static fn ($r) => (string) $r['name'], $auditCols);
+    if (!in_array('actor', $auditNames, true)) {
         $pdo->exec('ALTER TABLE audit_log ADD COLUMN actor TEXT');
+    }
+
+    $attCols = $pdo->query("PRAGMA table_info(attendance)")->fetchAll();
+    $attNames = array_map(static fn ($r) => (string) $r['name'], $attCols);
+    if (!in_array('entry_type', $attNames, true)) {
+        $pdo->exec("ALTER TABLE attendance ADD COLUMN entry_type TEXT NOT NULL DEFAULT 'clock'");
     }
 }
 
