@@ -104,7 +104,47 @@ require __DIR__ . '/../includes/header.php';
   </div>
 <?php endif; ?>
 
+<div class="card mb-4">
+  <div class="mb-3">
+    <h2 style="margin:0;">按小时快速补填</h2>
+    <small class="text-muted">直接填某位专员某天做了多少小时（效果同专员自己填写工时），适合按工时 / 业绩结算。</small>
+  </div>
+  <form method="post" action="<?= h($base) ?>/admin/add_hours.php" data-guard class="stack">
+    <input type="hidden" name="csrf" value="<?= h(csrfToken()) ?>">
+    <div class="form-group">
+      <label class="form-label">员工 *</label>
+      <select class="form-select" name="employee_id" required>
+        <option value="">— 请选择 —</option>
+        <?php foreach ($employees as $e): ?>
+          <option value="<?= (int) $e['id'] ?>"><?= h($e['name']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div class="row" style="gap: var(--space-4); flex-wrap:wrap;">
+      <div class="form-group grow" style="min-width:200px;">
+        <label class="form-label">工作时长（小时）*</label>
+        <input class="form-input num" name="hours" type="number" inputmode="decimal"
+               step="0.5" min="0.5" max="24" required placeholder="例如 3.5">
+      </div>
+      <div class="form-group grow" style="min-width:200px;">
+        <label class="form-label">日期 *</label>
+        <input class="form-input num" name="work_date" type="date"
+               value="<?= h(todayDate()) ?>" max="<?= h(todayDate()) ?>" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">补登原因 *</label>
+      <textarea class="form-textarea" name="reason" required maxlength="500"
+                placeholder="例：专员未打卡，事后报工时"></textarea>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" type="submit">按小时补填</button>
+    </div>
+  </form>
+</div>
+
 <div class="card">
+  <h2 style="margin:0 0 var(--space-2);">按时间段补登</h2>
   <p class="text-muted mb-4">用于员工忘记打卡 / 系统故障等场景。补登的记录会自动标记为"已修改"，并记录在审计日志。</p>
 
   <form method="post" data-guard class="stack">

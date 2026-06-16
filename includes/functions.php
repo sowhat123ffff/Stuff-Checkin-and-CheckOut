@@ -163,6 +163,36 @@ function recalcAttendance(PDO $pdo, int $attendanceId): void
     $upd->execute([$workMin, $breakMin, $attendanceId]);
 }
 
+/**
+ * Insert a self-reported (manual) work record.
+ *
+ * Used as a fallback when the live Check In / Check Out timer is unavailable
+ * (e.g. the worker forgot to clock in). The row is stored as a completed
+ * attendance entry so it flows into every existing summary (today / week /
+ * month / salary) with no special-casing.
+ *
+ * check_in / check_out are synthesized from work_date only to satisfy the
+ * NOT NULL schema and keep recalcAttendance() consistent; the UI renders these
+ * rows as "手动填报" instead of real clock times.
+ *
+ * @return int The new attendance row id.
+ */
+function logManualWork(PDO $pdo, int $employeeId, string $workDate, int $minutes, ?string $note = null): int
+{
+    $minutes  = max(1, $minutes);
+    $checkIn  = $workDate . ' 00:00:00';
+    $checkOut = date('Y-m-d H:i:s', strtotime($checkIn) + $minutes * 60);
+
+    $stmt = $pdo->prepare(<<<SQL
+        INSERT INTO attendance
+            (employee_id, work_date, check_in, check_out, work_minutes, break_minutes, note, status, entry_type)
+        VALUES (?, ?, ?, ?, ?, 0, ?, 'done', 'manual')
+    SQL);
+    $stmt->execute([$employeeId, $workDate, $checkIn, $checkOut, $minutes, $note !== '' ? $note : null]);
+
+    return (int) $pdo->lastInsertId();
+}
+
 function getEmployeeById(PDO $pdo, int $id): ?array
 {
     $stmt = $pdo->prepare('SELECT * FROM employees WHERE id = ?');

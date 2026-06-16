@@ -76,6 +76,8 @@ function initSchema(PDO $pdo): void
           note TEXT,
           status TEXT DEFAULT 'working'
             CHECK (status IN ('working','on_break','done','abnormal')),
+          -- 'clock' = live check in/out timer, 'manual' = self-reported hours
+          entry_type TEXT NOT NULL DEFAULT 'clock',
           edited_by_admin INTEGER DEFAULT 0,
           deleted_at TEXT,
           FOREIGN KEY (employee_id) REFERENCES employees(id)
